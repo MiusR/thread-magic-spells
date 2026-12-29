@@ -1,1 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Thread Magic community patterns</title>
+<style>
+  :root { --paper: #ddd3b4; --edge: #bcad86; --ink: #3a2a1a; --faded: #6d5a3e; --ribbon: #8c2f39; --leather: #4a2a1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: var(--leather); color: var(--ink); font: 16px/1.5 Georgia, serif; }
+  main { max-width: 1000px; margin: 0 auto; background: var(--paper); border-radius: 6px; padding: 28px 24px; }
+  h1 { margin: 0 0 4px; color: var(--ribbon); font-size: 1.8rem; }
+  p { margin: 8px 0; }
+  .join { display: inline-block; margin: 8px 0 16px; padding: 8px 16px; border-radius: 4px; background: #5865f2; color: #fff; text-decoration: none; }
+  input { width: 100%; max-width: 320px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 4px; background: #e9e0c4; color: inherit; font: inherit; }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--edge); }
+  th { color: var(--ribbon); white-space: nowrap; }
+  td { overflow-wrap: anywhere; min-width: 70px; }
+  td:nth-child(6) { white-space: nowrap; }
+  button { padding: 4px 10px; border: 0; border-radius: 3px; background: var(--leather); color: var(--paper); font: inherit; cursor: pointer; white-space: nowrap; }
+  a { color: var(--ribbon); }
+  #status { color: var(--faded); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thread Magic community patterns</h1>
+  <p>Designs and spells shared by players and approved by moderators. They also appear in the Community tab of the
+     Weaver's Journal. To add yours, post it on the Discord server.</p>
+  <a class="join" href="https://discord.gg/dbWvnBxnXv" rel="noopener noreferrer">Join the Discord</a>
+  <p><input id="search" type="search" placeholder="Search name, maker or kind" aria-label="Search patterns"></p>
+  <p id="status" role="status">Loading the list...</p>
+  <div class="scroll">
+    <table hidden>
+      <thead><tr><th>Name</th><th>Maker</th><th>Kind</th><th>Description</th><th>Forum</th><th>Posted</th><th>Post</th><th>Code</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>Copy a code, then paste it on a weave in the stitching screen with Ctrl V.</p>
+</main>
+<script>
+  // The list is written by players, so everything from it goes in as text, never as markup.
+  const table = document.querySelector("table");
+  const status = document.getElementById("status");
+  const search = document.getElementById("search");
+  const postLink = /^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/;
+  const rows = [];
 
+  function cell(row, content) {
+    const made = row.insertCell();
+    made.append(content);
+  }
+
+  function add([kind, posted, author, name, forum, link, description, code]) {
+    const row = table.tBodies[0].insertRow();
+    [name, author, kind, description, forum, posted.slice(0, 10)].forEach(words => cell(row, words));
+    let post = "";
+    if (postLink.test(link)) {
+      post = document.createElement("a");
+      post.href = link;
+      post.rel = "noopener noreferrer";
+      post.textContent = "Open";
+    }
+    cell(row, post);
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        copy.textContent = "Copied";
+      } catch {
+        prompt("Copy this code", code);
+      }
+    });
+    cell(row, copy);
+    rows.push({ row, words: [name, author, kind].join(" ").toLowerCase() });
+  }
+
+  function filter() {
+    const sought = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const { row, words } of rows) {
+      row.hidden = !words.includes(sought);
+      shown += !row.hidden;
+    }
+    table.hidden = shown === 0;
+    status.textContent = rows.length === 0 ? "Nothing has been shared yet."
+      : shown === 0 ? "Nothing matches." : `${shown} of ${rows.length} patterns, newest first.`;
+  }
+
+  fetch("patterns.txt", { cache: "no-cache" })
+    .then(answer => {
+      if (answer.status === 404) return "";
+      if (!answer.ok) throw new Error(answer.status);
+      return answer.text();
+    })
+    .then(text => {
+      text.split(/\r?\n/).filter(line => !line.startsWith("#")).map(line => line.split("\t"))
+        .filter(fields => fields.length === 8).reverse().forEach(add);
+      search.addEventListener("input", filter);
+      filter();
+    })
+    .catch(() => { status.textContent = "The list could not be loaded. Try again later."; });
+</script>
+</body>
+</html>
