@@ -1,2 +1,1 @@
 # Thread Magic community patterns, format 2: kind<TAB>posted<TAB>author<TAB>name<TAB>forum<TAB>link<TAB>description<TAB>code
-spell	2026-12-29T20:01:49Z	Dissapointment	forgot tag	admin-patterns	https://discord.com/channels/1587514181068783788/1587561298751651931/1587561298751651931	test	TMP1:eNp9jbENwlAMRO2zXbtNJBRlDMZjCrqkZIdEQmGG1NSwAjQQ58dC0FA8WWffndvW5r4b_XS9nL073CZ_ve-THx_P0ZWFGIEAIBEQK29IorHjBKHDV_b48khmwgthlUykK4nLnx_66W-CPbFhVRZwvc31c9EVwbKx6B39zsGIFhoGEqE
